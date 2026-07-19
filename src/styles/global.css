@@ -888,7 +888,6 @@ footer {
   font-family: var(--font-mono);
   font-size: var(--type-caption);
   letter-spacing: 0.025em;
-  text-transform: uppercase;
 }
 
 footer a:hover {
