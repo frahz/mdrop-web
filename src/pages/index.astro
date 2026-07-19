@@ -1,0 +1,257 @@
+---
+import Layout from "../layouts/Layout.astro";
+import {
+  FILTER_OPTIONS,
+  GAIN_OPTIONS,
+  INDICATOR_OPTIONS,
+} from "../lib/moondrop";
+---
+
+<Layout
+  title="mdrop — Moondrop dongle controller"
+  description="Control volume, gain, indicator, and audio filter settings on a Moondrop USB dongle."
+>
+  <main class="app-shell">
+    <header class="site-header">
+      <a class="brand" href="/" aria-label="mdrop home">
+        <span class="brand-mark" aria-hidden="true">
+          <span></span>
+          <span></span>
+          <span></span>
+        </span>
+        <span>mdrop</span>
+      </a>
+      <div class="header-meta">
+        <span class="header-label">WebUSB controller</span>
+        <span class="header-divider" aria-hidden="true"></span>
+        <span class="header-local">
+          <span aria-hidden="true"></span>
+          Local session
+        </span>
+      </div>
+    </header>
+
+    <section
+      id="mdrop-app"
+      class="app-card"
+      data-state="booting"
+      aria-label="Moondrop device controller"
+    >
+      <div class="app-toolbar" aria-hidden="true">
+        <span class="toolbar-path">
+          <span>mdrop</span>
+          <span>/</span>
+          <span>device controller</span>
+        </span>
+        <span class="toolbar-protocol">USB · VID 2FC6</span>
+      </div>
+
+      <div id="error-banner" class="error-banner" role="alert" hidden>
+        <span class="error-icon" aria-hidden="true">!</span>
+        <p id="error-text"></p>
+        <button
+          id="dismiss-error"
+          class="icon-button"
+          type="button"
+          aria-label="Dismiss error">×</button
+        >
+      </div>
+
+      <section id="support-panel" class="empty-state" hidden>
+        <div class="support-symbol" aria-hidden="true">!</div>
+        <p class="eyebrow">Browser support</p>
+        <h1 id="app-title">WebUSB is unavailable</h1>
+        <p id="support-message" class="state-copy"></p>
+        <a
+          class="text-link"
+          href="https://developer.chrome.com/docs/capabilities/usb"
+          target="_blank"
+          rel="noreferrer">Learn about WebUSB support</a
+        >
+      </section>
+
+      <section id="connect-panel" class="empty-state" hidden>
+        <div class="device-diagram">
+          <span class="diagram-label diagram-label-top">USB AUDIO</span>
+          <span class="diagram-index">01</span>
+          <svg
+            class="dongle-illustration"
+            viewBox="0 0 90 90"
+            role="img"
+            aria-label="USB audio dongle"
+          >
+            <path
+              d="M51 42v-3c0-1.65-1.35-3-3-3h-6c-1.65 0-3 1.35-3 3v3h-3v12c0 1.65 1.35 3 3 3h3v21c0 3.3-2.7 6-6 6s-6-2.7-6-6V48c0-6.63-5.37-12-12-12S6 41.37 6 48v3H3c-1.65 0-3 1.35-3 3v36h18V54c0-1.65-1.35-3-3-3h-3v-3c0-3.3 2.7-6 6-6s6 2.7 6 6v30c0 6.63 5.37 12 12 12s12-5.37 12-12V57h3c1.65 0 3-1.35 3-3V42Z"
+            ></path>
+            <path
+              d="M0 0v30h38v-6h1v4h12v-4h1v6h38V0Z"
+            ></path>
+          </svg>
+          <span class="diagram-label diagram-label-bottom"
+            >DIRECT CONNECTION</span
+          >
+        </div>
+        <p class="eyebrow">Moondrop USB audio</p>
+        <h1 id="connect-title">Connect your dongle</h1>
+        <p id="connect-message" class="state-copy">
+          Attach a Moondrop dongle, then grant this page permission to
+          control it.
+        </p>
+        <button id="connect-button" class="primary-button" type="button">
+          <span>Connect device</span>
+          <svg
+            class="button-arrow"
+            viewBox="0 0 16 16"
+            aria-hidden="true"
+          >
+            <path d="M4 12 12 4M6 4h6v6"></path>
+          </svg>
+        </button>
+        <p class="privacy-note">
+          Settings are sent directly from this browser to your device.
+          Nothing is uploaded.
+        </p>
+      </section>
+
+      <section id="connecting-panel" class="empty-state" hidden>
+        <span class="spinner" aria-hidden="true"></span>
+        <p class="eyebrow">Connecting</p>
+        <h1>Talking to your dongle</h1>
+        <p id="connecting-message" class="state-copy">
+          Opening the USB device…
+        </p>
+      </section>
+
+      <section id="controller-panel" hidden>
+        <div class="device-header">
+          <div>
+            <p class="device-kicker">Active device</p>
+            <div class="status-line">
+              <span class="status-dot" aria-hidden="true"></span>
+              <span>Connected</span>
+            </div>
+            <h1 id="device-name">Moondrop dongle</h1>
+            <p class="device-identifiers">
+              <span id="device-meta"></span>
+              <span aria-hidden="true">·</span>
+              <span id="device-serial"></span>
+            </p>
+          </div>
+          <div class="header-actions">
+            <button
+              id="refresh-button"
+              class="secondary-button"
+              type="button"
+            >
+              Refresh
+            </button>
+            <button
+              id="disconnect-button"
+              class="secondary-button"
+              type="button"
+            >
+              Disconnect
+            </button>
+          </div>
+        </div>
+
+        <div class="controls-grid">
+          <section class="control-card volume-card" data-control="volume">
+            <div class="control-heading">
+              <div>
+                <p class="control-index">01 / Hardware volume</p>
+                <p class="control-hint">Applied when you release the slider</p>
+              </div>
+              <output id="volume-output" for="volume">0%</output>
+            </div>
+            <label class="sr-only" for="volume">Hardware volume</label>
+            <input
+              id="volume"
+              type="range"
+              min="0"
+              max="100"
+              value="0"
+              step="1"
+            />
+            <div class="range-labels" aria-hidden="true">
+              <span>0</span>
+              <span>100</span>
+            </div>
+          </section>
+
+          <fieldset class="control-card" data-control="gain">
+            <legend>02 / Gain</legend>
+            <p class="control-hint">Output amplification</p>
+            <div class="segmented-control">
+              {
+                GAIN_OPTIONS.map((option) => (
+                  <label>
+                    <input
+                      type="radio"
+                      name="gain"
+                      value={option.value}
+                    />
+                    <span>{option.label}</span>
+                  </label>
+                ))
+              }
+            </div>
+          </fieldset>
+
+          <fieldset class="control-card" data-control="indicator">
+            <legend>03 / Indicator light</legend>
+            <p class="control-hint">Dongle status LED behavior</p>
+            <div class="radio-stack">
+              {
+                INDICATOR_OPTIONS.map((option) => (
+                  <label>
+                    <input
+                      type="radio"
+                      name="indicator"
+                      value={option.value}
+                    />
+                    <span>{option.label}</span>
+                  </label>
+                ))
+              }
+            </div>
+          </fieldset>
+
+          <section class="control-card filter-card" data-control="filter">
+            <label class="control-label" for="filter"
+              >04 / Audio filter</label
+            >
+            <p class="control-hint">DAC reconstruction filter</p>
+            <div class="select-wrapper">
+              <select id="filter">
+                {
+                  FILTER_OPTIONS.map((option) => (
+                    <option value={option.value}>{option.label}</option>
+                  ))
+                }
+              </select>
+            </div>
+          </section>
+        </div>
+      </section>
+
+      <p id="status-region" class="sr-only" aria-live="polite"></p>
+    </section>
+
+    <footer>
+      <span>Local, direct device control</span>
+      <span aria-hidden="true">·</span>
+      <a href="https://github.com/frahz/mdrop">mdrop project</a>
+    </footer>
+  </main>
+
+  <script>
+    import { MdropApp } from "../lib/app";
+
+    const root = document.querySelector<HTMLElement>("#mdrop-app");
+    if (root) {
+      const app = new MdropApp(root);
+      void app.start();
+    }
+  </script>
+</Layout>
