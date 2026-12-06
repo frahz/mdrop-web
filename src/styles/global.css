@@ -1,3 +1,10 @@
+@font-face {
+  font-family: "Allo";
+  src: url("/fonts/allo/AlloVariableFriendly.woff2") format("woff2");
+  font-weight: 100 900;
+  font-display: swap;
+}
+
 :root {
   color-scheme: light dark;
   --page: #fcfbfa;
@@ -15,7 +22,7 @@
   --control-height: 40px;
   --control-radius: 7px;
   --label-width: 10rem;
-  font-family: ui-sans-serif, system-ui, sans-serif;
+  font-family: "Allo", ui-sans-serif, system-ui, sans-serif;
   font-synthesis: none;
 }
 
