@@ -15,8 +15,7 @@ function appFixture(): HTMLElement {
       <section id="connecting-panel" hidden><p id="connecting-message"></p></section>
       <section id="controller-panel" hidden>
         <h1 id="device-name"></h1>
-        <span id="device-meta"></span>
-        <span id="device-serial"></span>
+        <p id="device-meta"></p>
         <button id="refresh-button"></button>
         <button id="disconnect-button"></button>
         <section data-control="volume">
@@ -75,6 +74,9 @@ describe("MdropApp", () => {
     expect(root.dataset.state).toBe("connected");
     expect(root.querySelector("#device-name")?.textContent).toBe(
       "MOONDROP Dawn Pro",
+    );
+    expect(root.querySelector("#device-meta")?.textContent).toBe(
+      "VID 2FC6 · PID F06A",
     );
     expect(
       (root.querySelector("#volume") as HTMLInputElement).value,

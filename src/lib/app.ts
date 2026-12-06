@@ -96,7 +96,6 @@ export class MdropApp {
   private readonly dismissErrorButton: HTMLButtonElement;
   private readonly deviceName: HTMLElement;
   private readonly deviceMeta: HTMLElement;
-  private readonly deviceSerial: HTMLElement;
   private readonly volumeInput: HTMLInputElement;
   private readonly volumeOutput: HTMLOutputElement;
   private readonly filterSelect: HTMLSelectElement;
@@ -150,7 +149,6 @@ export class MdropApp {
     this.dismissErrorButton = requiredElement(root, "#dismiss-error");
     this.deviceName = requiredElement(root, "#device-name");
     this.deviceMeta = requiredElement(root, "#device-meta");
-    this.deviceSerial = requiredElement(root, "#device-serial");
     this.volumeInput = requiredElement(root, "#volume");
     this.volumeOutput = requiredElement(root, "#volume-output");
     this.filterSelect = requiredElement(root, "#filter");
@@ -190,7 +188,7 @@ export class MdropApp {
         );
       } else {
         this.showDisconnected(
-          "Attach a Moondrop dongle, then grant this page permission to control it.",
+          "Plug it in, then choose it in the browser’s USB dialog.",
         );
       }
     } catch (error) {
@@ -337,9 +335,7 @@ export class MdropApp {
     } catch (error) {
       this.showError(`Disconnect failed. ${errorMessage(error)}`);
     } finally {
-      this.showDisconnected(
-        "The dongle is disconnected from this page. You can reconnect at any time.",
-      );
+      this.showDisconnected();
       this.announce("Moondrop dongle disconnected.");
     }
   }
@@ -441,9 +437,6 @@ export class MdropApp {
     this.setState("connected");
     this.deviceName.textContent = state.productName;
     this.deviceMeta.textContent = `VID ${hexId(state.vendorId)} · PID ${hexId(state.productId)}`;
-    this.deviceSerial.textContent = state.serialNumber
-      ? `Serial ${state.serialNumber}`
-      : "Serial number unavailable";
     this.renderVolume(state.volume);
     this.filterSelect.value = String(state.filter);
     this.checkRadio("gain", state.gain);
@@ -453,8 +446,8 @@ export class MdropApp {
 
   private renderVolume(volume: number): void {
     this.volumeInput.value = String(volume);
+    this.volumeInput.style.setProperty("--volume-progress", `${volume}%`);
     this.volumeOutput.value = `${volume}%`;
-    this.volumeInput.style.setProperty("--range-progress", `${volume}%`);
   }
 
   private checkRadio(name: "gain" | "indicator", value: number): void {
@@ -475,7 +468,7 @@ export class MdropApp {
     ).forEach((control) => {
       control.disabled = busy;
     });
-    group?.toggleAttribute("aria-busy", busy);
+    group?.setAttribute("aria-busy", String(busy));
   }
 
   private setAllControlsBusy(busy: boolean): void {
@@ -486,7 +479,7 @@ export class MdropApp {
       .forEach((control) => {
         control.disabled = busy;
       });
-    this.controllerPanel.toggleAttribute("aria-busy", busy);
+    this.controllerPanel.setAttribute("aria-busy", String(busy));
   }
 
   private showUnsupported(message: string): void {
@@ -494,9 +487,10 @@ export class MdropApp {
     this.setState("unsupported");
   }
 
-  private showDisconnected(message: string): void {
-    this.connectTitle.textContent = "Connect your dongle";
+  private showDisconnected(message = ""): void {
+    this.connectTitle.textContent = "Connect your Moondrop dongle";
     this.connectMessage.textContent = message;
+    this.connectMessage.hidden = message === "";
     this.connectButton.textContent = "Connect device";
     this.setState("disconnected");
   }

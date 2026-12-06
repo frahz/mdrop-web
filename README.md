@@ -49,8 +49,8 @@ your Linux distribution.
 
 ## Development
 
-Node.js `22.12.0` or later and pnpm are required. The included Nix shell
-provides Node 24 and pnpm.
+Use pnpm with Node.js 22 (22.23.4 or later), 24, or 26 and later.
+The included Nix shell provides Node 24 and pnpm.
 
 ```sh
 pnpm install
